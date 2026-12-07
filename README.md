@@ -20,6 +20,7 @@ Your notes stay on your computer. Nothing is sent to the server or to other play
 - **LFG Forever support:** if you use the *LFG Forever* addon, its player list shows the same icons and notes. Without it, nothing changes.
 - **Player tooltips:** hover a player to see your verdict, categories and the start of your note.
 - **Nearby alert:** when a player in an alerting category comes close, you get an on-screen warning and a sound. Only *Griefer* alerts by default; you can turn alerts on for any category.
+- **Red flash (optional):** hovering a player you put in a negative category flashes the edges of your screen red, like the low-health warning. It is off by default: turn it on in the minimap button's options or with `/pn flash`.
 - **Online status:** the window shows whether the selected player is online, from your group, friends, guild or a `/who` you start with a click.
 - **Dated notes:** new notes start with the date and the zone you were in, so you know where it happened.
 - **Right-click menus:** right-click a player's portrait, name in chat, or entry in your friend or guild list and choose *Add note* or *Edit note*, tick *Outstanding*, or tick their roles under *Role*.
@@ -69,6 +70,7 @@ You can delete any of them, change their type or icon, and add your own.
 | `/pn type <category> <positive \| negative \| neutral>` | Change a category's type |
 | `/pn icon [<category> <icon>]` | List the icons, or give a category one |
 | `/pn alert [sound \| <category>]` | Turn nearby alerts on or off, their sound, or one category's alert |
+| `/pn flash` | Turn the red screen flash on hovering a negative player on or off |
 | `/pn dates` | Turn the date and zone on new notes on or off |
 | `/pn minimap` | Show or hide the minimap button |
 | `/pn debug` | Show what the addon can see on your client, for bug reports |
@@ -88,7 +90,7 @@ Your notes are saved per account, so all your characters share them.
 - **`/who` cannot see the other faction.** If the online check finds nobody, the player may still be online.
 - **The nearby alert depends on nameplates.** It notices players whose nameplate, mouseover or target you can see. Turn on enemy and friendly player nameplates for the best results.
 - **The class comes from what the game shows you.** The game cannot look up a class by name, so PlayerNotes learns it when you target, hover or group with the player, see their nameplate, read them in chat, or find them in your friend list, guild, `/who` or the group finder. Until then, the name stays white.
-- **Each alert has a cooldown.** A reminder for the same player appears at most once every 2 minutes, and a nearby alert at most once every 5 minutes.
+- **Each alert has a cooldown.** A reminder for the same player appears at most once every 2 minutes, and a nearby alert at most once every 5 minutes. The red flash comes back for the same player after 5 seconds, and not for a first-name-only match.
 - **LFG Forever is optional.** PlayerNotes adds its icons to LFG Forever's list from the outside, without changing LFG Forever. If a future LFG Forever update changes its list, the icons stop appearing there, and everything else keeps working; `/pn debug` shows whether the link is active.
 - **A name can match loosely.** If the game shows only a first name, PlayerNotes can match it to a note on a player with that first name. It then tells you the match may be a different player.
 

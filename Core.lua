@@ -106,6 +106,7 @@ local CUSTOM_ICONS = { RAID_ICON .. "1", RAID_ICON .. "2", RAID_ICON .. "3", RAI
 local DEFAULT_SETTINGS = {
 	nearbyAlert = true,
 	nearbySound = true,
+	negativeFlash = false, -- red screen flash when hovering a player with a negative category
 	datedNotes = true,
 	minimapHidden = false,
 	minimapAngle = 215,
