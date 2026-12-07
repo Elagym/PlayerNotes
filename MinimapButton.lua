@@ -51,6 +51,8 @@ function MinimapButton.OpenMenu(owner)
 				ns.Notify()
 			end)
 		end
+		isOn, toggle = settingToggle("negativeFlash")
+		root:CreateCheckbox(L["Flash the screen red when hovering a negative player"], isOn, toggle)
 		isOn, toggle = settingToggle("datedNotes")
 		root:CreateCheckbox(L["Put the date and zone on new notes"], isOn, toggle)
 		root:CreateDivider()

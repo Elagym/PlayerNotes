@@ -23,6 +23,7 @@ local HELP = {
 	L["|cffffd060/pn type|r <category> <positive | negative | neutral>  change what a category says"],
 	L["|cffffd060/pn icon|r [<category> <icon>]  list the icons, or give a category one"],
 	L["|cffffd060/pn alert|r [sound | <category>]  nearby alerts on or off, their sound, or a category"],
+	L["|cffffd060/pn flash|r  red screen flash when hovering a negative player, on or off"],
 	L["|cffffd060/pn dates|r  date and zone on new notes, on or off"],
 	L["|cffffd060/pn minimap|r  show or hide the minimap button"],
 	L["|cffffd060/pn debug|r  what the addon sees on this client"],
@@ -446,6 +447,15 @@ function commands.alert(args)
 		#alerting > 0 and table.concat(alerting, ", ") or L["none"]))
 end
 
+function commands.flash()
+	local settings = ns.db.settings
+	settings.negativeFlash = not settings.negativeFlash
+	ns.Print(L["Red screen flash when hovering a player with a negative category: %s"]:format(onOff(settings.negativeFlash)))
+	if settings.negativeFlash then
+		ns.Nearby.Flash() -- so you see what it looks like
+	end
+end
+
 function commands.dates()
 	local settings = ns.db.settings
 	settings.datedNotes = not settings.datedNotes
@@ -497,6 +507,7 @@ function commands.debug()
 	local nearby = ns.Nearby
 	say(L["nearby: %s; %d players read, %d names hidden, %d alerts, last name: %s"]:format(ns.db.settings.nearbyAlert and L["on"] or L["off"],
 		nearby.seen, nearby.hidden, nearby.alerts, tostring(nearby.lastName or "-")))
+	say(L["red flash on hover: %s; %d flashes this session"]:format(ns.db.settings.negativeFlash and L["on"] or L["off"], nearby.flashes))
 	say(L["last error: %s"]:format(tostring(ns.lastError or L["none"])))
 end
 

@@ -5,6 +5,9 @@
 -- you targeted them. The combat log is closed to addons, so someone without a visible nameplate
 -- (friendly nameplates switched off, for one) is only noticed through hover or target. The alert
 -- only ever draws on your own screen and plays a sound for you; nothing is sent to anyone.
+--
+-- Optionally (off by default), hovering a player with a negative category flashes the edges of
+-- the screen red, like the game does when your health is low.
 
 local _, ns = ...
 local L = ns.L
@@ -131,6 +134,73 @@ local function scheduleRescan()
 	end))
 end
 
+-- The red flash ------------------------------------------------------------------------------
+
+local FLASH_TEXTURE = "Interface\\FullScreenTextures\\LowHealth" -- the game's own low-health glow
+local FLASH_DURATION = 1.6  -- seconds: two pulses, like a heartbeat
+local FLASH_PULSES = 2
+local FLASH_PEAK = 0.85
+local FLASH_COOLDOWN = 5    -- seconds per player, so hovering back and forth does not strobe
+
+local flashFrame
+local lastFlash = {}
+Nearby.flashes = 0
+
+local function flashUpdate(self, elapsed)
+	self.elapsed = self.elapsed + (elapsed or 0)
+	if self.elapsed >= FLASH_DURATION then
+		self:SetScript("OnUpdate", nil)
+		self:SetAlpha(0)
+		self:Hide()
+		return
+	end
+	local phase = self.elapsed / FLASH_DURATION * FLASH_PULSES * math.pi
+	self:SetAlpha(FLASH_PEAK * math.abs(math.sin(phase)))
+end
+
+function Nearby.Flash()
+	if not flashFrame then
+		-- Over the game world, under nothing you click: it never takes the mouse.
+		flashFrame = CreateFrame("Frame", nil, UIParent)
+		flashFrame:SetAllPoints(UIParent)
+		flashFrame:SetFrameStrata("FULLSCREEN")
+		flashFrame:EnableMouse(false)
+		local texture = flashFrame:CreateTexture(nil, "BACKGROUND")
+		texture:SetAllPoints(flashFrame)
+		texture:SetTexture(FLASH_TEXTURE)
+		texture:SetBlendMode("ADD")
+		flashFrame.texture = texture
+	end
+	flashFrame.elapsed = 0
+	flashFrame:SetAlpha(0)
+	flashFrame:Show()
+	flashFrame:SetScript("OnUpdate", ns.Guard("red flash", flashUpdate))
+	Nearby.flashes = Nearby.flashes + 1
+end
+
+-- The hovered player, if the option is on and you have them in a negative category. A loose
+-- match on a first name could be someone else, so it does not flash.
+local function flashIfNegative(unit)
+	if not (ns.db and ns.db.settings.negativeFlash) then
+		return
+	end
+	local name = ns.ReadUnitName(unit)
+	local key = name and ns.MakeKey(name)
+	if not key or key == ns.MakeKey((ns.ReadUnitName("player"))) then
+		return
+	end
+	local result = ns.FindNotes(name)[1]
+	if not result or result.loose or not ns.HasKind(result.entry, "negative") then
+		return
+	end
+	local now = GetTime()
+	if lastFlash[key] and now - lastFlash[key] < FLASH_COOLDOWN then
+		return
+	end
+	lastFlash[key] = now
+	Nearby.Flash()
+end
+
 local frame = CreateFrame("Frame")
 local handlers = {}
 
@@ -144,6 +214,7 @@ end
 
 handlers.UPDATE_MOUSEOVER_UNIT = function()
 	checkUnit("mouseover")
+	flashIfNegative("mouseover")
 end
 
 handlers.PLAYER_TARGET_CHANGED = function()
